@@ -138,8 +138,8 @@ public actor APIClient {
     }
 
     /// For endpoints whose response body is ignored (e.g. DELETE → 204).
-    func sendIgnoringBody(_ method: String, _ path: String) async throws {
-        _ = try await authorized(makeRequest(method, path))
+    func sendIgnoringBody(_ method: String, _ path: String, query: [String: String?] = [:]) async throws {
+        _ = try await authorized(makeRequest(method, path, query: query))
     }
 
     private func send<T: Decodable>(_ request: URLRequest) async throws -> T {
