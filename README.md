@@ -15,6 +15,7 @@ Login is required (MT is invite-only). Tabs, by role (ported from the web app):
 | **LIVE** | everyone, only while a match is live | live scoreboard + clock, activity stream, chat (Supabase Realtime) |
 | **Table** | everyone | standings (GP W D L PTS) |
 | **Matches** | everyone | week navigation, multi-select divisions (remembered), match view: scorers, cards, timeline, lineups |
+| **Cups** | everyone | tournaments by season → group standings, matches by group and knockout round → match |
 | **My Club** | club roles incl. club fans (parents) | club teams → Matches / Roster / Stats (Golden Boot) → player page |
 | **Profile** | everyone | player card + season stats and editor (players), follows, notifications, switch account |
 
@@ -69,8 +70,9 @@ opened and screenshotted without tapping:
 
 | Argument | Opens |
 |---|---|
-| `-MTTab live\|table\|matches\|club\|profile` | that tab |
+| `-MTTab live\|table\|matches\|cups\|club\|profile` | that tab |
 | `-club.selectedId <id> -MTTeam <id> -MTTeamSection roster\|stats` | a team page (My Club tab) |
+| `-MTTournament <id>` | that tournament (with `-MTTab cups`; must be in the selected season) |
 | `-MTMatch <id>` | a match, as from a notification |
 | `-MTLiveMatch <id>` | the LIVE view for a match |
 | `-MTTableTeam "IFA"` | that team from the Table, as a tap would (keeps the Table's filter) |
