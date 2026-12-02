@@ -1,0 +1,179 @@
+import SwiftUI
+import MTKit
+
+/// One tournament: each group's standings and matches, then knockout rounds
+/// (Android TournamentDetailView). A match row opens the match.
+struct TournamentView: View {
+    let tournament: TournamentSummary
+    @Environment(AppModel.self) private var app
+    @State private var state: Loadable<TournamentLayout> = .idle
+
+    var body: some View {
+        Group {
+            if tournament.isLarge {
+                ContentUnavailableView("Large Tournament", systemImage: "trophy",
+                                       description: Text("\(tournament.matchCount) matches. "
+                                           + "Day-by-day schedules for large tournaments are coming soon."))
+            } else {
+                LoadableView(state: state, retry: load) { layout in
+                    if layout.sections.isEmpty {
+                        ContentUnavailableView("No Matches", systemImage: "sportscourt",
+                                               description: Text("No matches scheduled yet."))
+                    } else {
+                        sections(layout)
+                    }
+                }
+                .refreshable { await load() }
+                .task { await load() }
+            }
+        }
+        .navigationTitle(tournament.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func sections(_ layout: TournamentLayout) -> some View {
+        List {
+            ForEach(layout.sections) { section in
+                Section(section.title) {
+                    if !section.standings.isEmpty { GroupStandings(rows: section.standings) }
+                    ForEach(section.matches) { match in
+                        NavigationLink(value: MatchRoute(id: match.id)) { TournamentMatchRow(match: match) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func load() async {
+        if state.value == nil { state = .loading }
+        do {
+            state = .loaded(TournamentLayout(try await app.client.tournament(id: tournament.id).matches))
+        } catch is CancellationError {
+        } catch {
+            app.handle(error)
+            state = .failed(error.displayMessage)
+        }
+    }
+}
+
+private enum Columns {
+    static let stat: CGFloat = 24
+    static let points: CGFloat = 32
+}
+
+/// Team · P W D L GD · PTS, for one group.
+private struct GroupStandings: View {
+    let rows: [TournamentStandings.Row]
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 4) {
+                Text("Team").frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(["P", "W", "D", "L", "GD"], id: \.self) { Text($0).frame(width: Columns.stat) }
+                Text("PTS").frame(width: Columns.points)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            ForEach(rows) { row in
+                HStack(spacing: 4) {
+                    HStack(spacing: 8) {
+                        ClubBadge(name: row.teamName, size: 20)
+                        Text(row.teamName).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    ForEach(Array([row.played, row.wins, row.draws, row.losses].enumerated()), id: \.offset) {
+                        Text("\($0.element)").frame(width: Columns.stat).foregroundStyle(.secondary)
+                    }
+                    Text(row.goalDifference > 0 ? "+\(row.goalDifference)" : "\(row.goalDifference)")
+                        .frame(width: Columns.stat)
+                        .foregroundStyle(.secondary)
+                    Text("\(row.points)").bold().frame(width: Columns.points)
+                }
+                .font(.subheadline.monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(row.teamName), \(row.points) points, played \(row.played), won \(row.wins), "
+                    + "drawn \(row.draws), lost \(row.losses), goal difference \(row.goalDifference)")
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct TournamentMatchRow: View {
+    let match: TournamentMatch
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                team(match.homeTeam)
+                team(match.awayTeam)
+                if !details.isEmpty {
+                    Text(details).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if match.hasScore {
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text(score(match.homeScore, match.homePenaltyScore))
+                    Text(score(match.awayScore, match.awayPenaltyScore))
+                }
+                .font(.body.monospacedDigit().bold())
+            }
+            TournamentStatus(match: match).frame(width: 64, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func team(_ ref: TournamentTeamRef?) -> some View {
+        let name = ref?.name.isEmpty == false ? ref!.name : "TBD"
+        return HStack(spacing: 8) {
+            ClubBadge(name: name, size: 20)
+            Text(name).lineLimit(1)
+        }
+    }
+
+    /// "2" or "2 (4)" with the shootout score.
+    private func score(_ goals: Int?, _ pens: Int?) -> String {
+        guard let goals else { return "" }
+        return match.hasPenalties ? "\(goals) (\(pens ?? 0))" : "\(goals)"
+    }
+
+    private var details: String {
+        [match.matchDate.map(dayTitle), match.ageGroup?.name, match.location]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+    }
+}
+
+private struct TournamentStatus: View {
+    let match: TournamentMatch
+
+    var body: some View {
+        switch match.status {
+        case .live:
+            Text("LIVE")
+                .font(.caption2.bold())
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(.red, in: Capsule())
+                .foregroundStyle(.white)
+        case .completed:
+            Text(match.hasPenalties ? "PENS" : "FT").font(.caption.bold()).foregroundStyle(.secondary)
+        case .forfeit:
+            Text("Forfeit").font(.caption).foregroundStyle(.secondary)
+        case .postponed:
+            Text("Postponed").font(.caption).foregroundStyle(.orange)
+        case .cancelled:
+            Text("Cancelled").font(.caption).foregroundStyle(.secondary)
+        case .scheduled, .tbd, .unknown:
+            Text(kickoff).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private var kickoff: String {
+        guard let date = match.scheduledKickoff.flatMap(MTDate.timestamp) else { return "TBD" }
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+}

@@ -2,7 +2,7 @@ import SwiftUI
 import MTKit
 
 enum AppTab: String, CaseIterable, Hashable {
-    case live, table, matches, club, profile
+    case live, table, matches, cups, club, profile
 }
 
 struct RootView: View {
@@ -64,6 +64,9 @@ struct MainTabs: View {
             Tab("Matches", systemImage: "sportscourt", value: AppTab.matches) {
                 NavigationStack { MatchesScreen().withRoutes() }
             }
+            Tab("Cups", systemImage: "trophy", value: AppTab.cups) {
+                NavigationStack { CupsScreen().withRoutes() }
+            }
             if app.role.seesClubTeams {
                 Tab("My Club", systemImage: "shield.lefthalf.filled", value: AppTab.club) {
                     NavigationStack { ClubScreen().withRoutes() }
@@ -114,6 +117,7 @@ extension View {
     func withRoutes() -> some View {
         navigationDestination(for: TeamRoute.self) { TeamView(team: $0) }
             .navigationDestination(for: Match.self) { MatchDetailView(match: $0) }
+            .navigationDestination(for: MatchRoute.self) { MatchRouteView(route: $0) }
             .navigationDestination(for: PlayerRoute.self) { PlayerView(player: $0) }
     }
 }
