@@ -30,6 +30,7 @@ struct MatchDetailView: View {
             Section {
                 VStack(spacing: 16) {
                     Scoreboard(match: match, status: status, homeScore: homeScore, awayScore: awayScore, live: live)
+                    MatchFollowRow(match: match)
                     if timeline.hasGoalsOrCards {
                         Divider()
                         TeamEventColumns(timeline: timeline)

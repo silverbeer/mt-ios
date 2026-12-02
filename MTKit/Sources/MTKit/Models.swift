@@ -203,6 +203,9 @@ public struct Match: Codable, Sendable, Equatable, Identifiable, Hashable {
     public var seasonId: Int?
     public var ageGroupId: Int?
     public var ageGroupName: String?
+    /// The squad a side fielded when it played up or down (SB-1444); nil means the match's.
+    public var homeAgeGroupId: Int?
+    public var awayAgeGroupId: Int?
     public var divisionId: Int?
     public var divisionName: String?
     public var leagueName: String?
@@ -247,6 +250,12 @@ public struct Match: Codable, Sendable, Equatable, Identifiable, Hashable {
     /// Scored live from the touchline app, so it has an event timeline.
     public var isLiveScored: Bool { scoringMode == "live" }
     public var hasScore: Bool { homeScore != nil && awayScore != nil }
+
+    /// The squad one side fielded: its own age group when it played up or down,
+    /// else the match's. A Follow from the match follows that squad (SB-1645).
+    public func squadAgeGroupId(home: Bool) -> Int? {
+        (home ? homeAgeGroupId : awayAgeGroupId) ?? ageGroupId
+    }
 }
 
 /// Minimal row from `GET /api/matches/live`.

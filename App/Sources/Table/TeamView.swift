@@ -47,11 +47,11 @@ struct TeamView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                let following = follows.isFollowing(team.id)
+                let following = follows.isFollowing(team.id, ageGroupId: team.ageGroup?.id)
                 Button {
                     Task {
                         do {
-                            try await follows.toggle(team, using: app.client)
+                            try await follows.toggle(team, ageGroupId: team.ageGroup?.id, using: app.client)
                         } catch {
                             app.handle(error)
                             followError = error.displayMessage

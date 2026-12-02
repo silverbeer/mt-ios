@@ -260,12 +260,13 @@ private struct FollowingSection: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(follows.teams) { team in
-                NavigationLink(value: TeamRoute(id: team.teamId, name: team.name)) {
+                NavigationLink(value: TeamRoute(id: team.teamId, name: team.name,
+                                                 ageGroup: team.ageGroupId.map { NamedRef(id: $0, name: team.ageGroup?.name) })) {
                     VStack(alignment: .leading) {
                         Text(team.name)
-                        if !team.subtitle.isEmpty {
-                            Text(team.subtitle).font(.caption).foregroundStyle(.secondary)
-                        }
+                        Text([team.subtitle, team.scopeLabel].filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -273,7 +274,7 @@ private struct FollowingSection: View {
                 let removed = offsets.map { follows.teams[$0] }
                 Task {
                     for team in removed {
-                        try? await follows.toggle(TeamRoute(id: team.teamId, name: team.name), using: app.client)
+                        try? await follows.remove(team.key, using: app.client)
                     }
                 }
             }
