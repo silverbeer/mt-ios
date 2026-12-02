@@ -2,7 +2,7 @@ import SwiftUI
 import MTKit
 
 enum AppTab: String, CaseIterable, Hashable {
-    case live, table, matches, cups, club, profile
+    case live, table, matches, cups, ranking, club, profile
 }
 
 struct RootView: View {
@@ -66,6 +66,9 @@ struct MainTabs: View {
             }
             Tab("Cups", systemImage: "trophy", value: AppTab.cups) {
                 NavigationStack { CupsScreen().withRoutes() }
+            }
+            Tab("Ranking", systemImage: "chart.bar", value: AppTab.ranking) {
+                NavigationStack { RankingScreen().withRoutes() }
             }
             if app.role.seesClubTeams {
                 Tab("My Club", systemImage: "shield.lefthalf.filled", value: AppTab.club) {
