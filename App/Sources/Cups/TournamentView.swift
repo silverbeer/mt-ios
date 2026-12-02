@@ -2,7 +2,8 @@ import SwiftUI
 import MTKit
 
 /// One tournament: each group's standings and matches, then knockout rounds
-/// (Android TournamentDetailView). A match row opens the match.
+/// (Android TournamentDetailView). A match row opens the match. A large
+/// tournament is read a day at a time instead (`FestView`).
 struct TournamentView: View {
     let tournament: TournamentSummary
     @Environment(AppModel.self) private var app
@@ -11,9 +12,7 @@ struct TournamentView: View {
     var body: some View {
         Group {
             if tournament.isLarge {
-                ContentUnavailableView("Large Tournament", systemImage: "trophy",
-                                       description: Text("\(tournament.matchCount) matches. "
-                                           + "Day-by-day schedules for large tournaments are coming soon."))
+                FestView(tournament: tournament)
             } else {
                 LoadableView(state: state, retry: load) { layout in
                     if layout.sections.isEmpty {

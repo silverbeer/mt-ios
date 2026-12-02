@@ -15,7 +15,7 @@ Login is required (MT is invite-only). Tabs, by role (ported from the web app):
 | **LIVE** | everyone, only while a match is live | live scoreboard + clock, activity stream, chat (Supabase Realtime) |
 | **Table** | everyone | standings (GP W D L PTS) |
 | **Matches** | everyone | week navigation, multi-select divisions (remembered), match view: scorers, cards, timeline, lineups |
-| **Cups** | everyone | tournaments by season → group standings, matches by group and knockout round → match |
+| **Cups** | everyone | tournaments by season → group standings, matches by group and knockout round → match; large tournaments (MLS NEXT Fest) by age group and day, in venue-time kickoff slots, with league / conference / stage / group filters and team search |
 | **Ranking** | everyone | cross-conference Homegrown stat boards (U15–U19), one board at a time → team |
 | **My Club** | club roles incl. club fans (parents) | club teams → Matches / Roster / Stats (Golden Boot) → player page |
 | **Profile** | everyone | player card + season stats and editor (players), follows, notifications, switch account |
