@@ -240,7 +240,7 @@ extension APIClient {
     public func tournamentMatches(id: Int, ageGroupId: Int? = nil, onDate: String? = nil, group: String? = nil,
                                   round: String? = nil, conferenceId: Int? = nil, league: String? = nil,
                                   teamId: Int? = nil, stage: String? = nil, limit: Int? = nil,
-                                  offset: Int? = nil) async throws -> TournamentMatchPage {
+                                  offset: Int? = nil, clubId: Int? = nil) async throws -> TournamentMatchPage {
         try await get("/api/tournaments/\(id)/matches", query: [
             "age_group_id": ageGroupId.map(String.init),
             "on_date": onDate,
@@ -250,6 +250,7 @@ extension APIClient {
             "league": league,
             "team_id": teamId.map(String.init),
             "stage": stage,
+            "club_id": clubId.map(String.init),
             "limit": limit.map(String.init),
             "offset": offset.map(String.init),
         ])
