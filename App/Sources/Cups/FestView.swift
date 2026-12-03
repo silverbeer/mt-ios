@@ -33,6 +33,8 @@ struct FestView: View {
     @State private var teamAge: Int?
     @State private var teamAges: [AgeGroup] = []
     @State private var searching = false
+    /// Conference vs conference instead of the match list (SB-1974).
+    @State private var showConferences = false
 
     @State private var matches: [TournamentMatch] = []
     @State private var total = 0
@@ -67,7 +69,13 @@ struct FestView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            content.frame(maxHeight: .infinity)
+            if showConferences && team == nil {
+                ConferenceStandingsView(tournamentId: tournament.id,
+                                        ageGroups: ageGroups.isEmpty ? fallbackAgeGroups : ageGroups,
+                                        initialAgeGroupId: ageGroupId, initialLeague: selection.league)
+            } else {
+                content.frame(maxHeight: .infinity)
+            }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -129,6 +137,16 @@ struct FestView: View {
     }
 
     @ViewBuilder private var dayHeader: some View {
+        Picker("View", selection: $showConferences) {
+            Text("Matches").tag(false)
+            Text("Conferences").tag(true)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+        if !showConferences { dayControls }
+    }
+
+    @ViewBuilder private var dayControls: some View {
         HStack {
             AgeGroupMenu(ageGroups: ageGroups.isEmpty ? fallbackAgeGroups : ageGroups, selectedId: ageGroupId,
                          onSelect: selectAge)
@@ -221,6 +239,7 @@ struct FestView: View {
         teamAges = FestTeams.ageOptions(picked)
         team = picked
         searching = false
+        showConferences = false
     }
 
     // MARK: Loading
