@@ -223,3 +223,16 @@ private func m(_ id: Int, _ kickoff: String? = nil, date: String? = "2026-12-10"
         #expect(recorder.requests[1].url?.query == "limit=20&q=if")
     }
 }
+
+@Suite struct ZoneNoteTests {
+    @Test func noteOnlyWhenTheClocksDiffer() {
+        let denver = TimeZone(identifier: "America/Denver")!
+        let phoenix = TimeZone(identifier: "America/Phoenix")!
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let winter = ISO8601DateFormatter().date(from: "2026-12-05T12:00:00Z")!
+        #expect(FestSchedule.zoneNote(venue: denver, device: newYork, at: winter) == "Times MST (venue)")
+        #expect(FestSchedule.zoneNote(venue: denver, device: denver, at: winter) == nil)
+        // Phoenix keeps MST all year: in December it reads the same as Denver.
+        #expect(FestSchedule.zoneNote(venue: phoenix, device: denver, at: winter) == nil)
+    }
+}

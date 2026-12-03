@@ -37,13 +37,19 @@ struct TournamentView: View {
         }
     }
 
+    /// Kickoff times read in the venue's zone, as on the web (SB-1979).
+    private var zone: TimeZone { FestSchedule.venueZone(tournament.location) ?? .current }
+
     private func sections(_ layout: TournamentLayout) -> some View {
         List {
+            if let note = FestSchedule.zoneNote(venue: zone) {
+                Text(note).font(.caption).foregroundStyle(.secondary).listRowSeparator(.hidden)
+            }
             ForEach(layout.sections) { section in
                 Section(section.title) {
                     if !section.standings.isEmpty { GroupStandings(rows: section.standings) }
                     ForEach(section.matches) { match in
-                        NavigationLink(value: MatchRoute(id: match.id)) { TournamentMatchRow(match: match) }
+                        NavigationLink(value: MatchRoute(id: match.id)) { TournamentMatchRow(match: match, zone: zone) }
                     }
                 }
             }
@@ -109,6 +115,8 @@ private struct GroupStandings: View {
 
 struct TournamentMatchRow: View {
     let match: TournamentMatch
+    /// The venue's time zone; kickoff times read in it.
+    var zone: TimeZone = .current
 
     var body: some View {
         HStack(spacing: 12) {
@@ -127,7 +135,7 @@ struct TournamentMatchRow: View {
                 }
                 .font(.body.monospacedDigit().bold())
             }
-            TournamentStatus(match: match).frame(width: 64, alignment: .trailing)
+            TournamentStatus(match: match, zone: zone).frame(width: 64, alignment: .trailing)
         }
         .accessibilityElement(children: .combine)
     }
@@ -155,6 +163,7 @@ struct TournamentMatchRow: View {
 
 private struct TournamentStatus: View {
     let match: TournamentMatch
+    let zone: TimeZone
 
     var body: some View {
         switch match.status {
@@ -174,12 +183,11 @@ private struct TournamentStatus: View {
         case .cancelled:
             Text("Cancelled").font(.caption).foregroundStyle(.secondary)
         case .scheduled, .tbd, .unknown:
-            PhaseLabel(phase: { match.phase(now: $0) }, kickoff: kickoff)
+            PhaseLabel(phase: { match.phase(now: $0, zone: zone) }, kickoff: kickoff)
         }
     }
 
     private var kickoff: String {
-        guard let date = match.scheduledKickoff.flatMap(MTDate.timestamp) else { return "TBD" }
-        return date.formatted(date: .omitted, time: .shortened)
+        FestSchedule.formatKickoff(match.scheduledKickoff, zone: zone) ?? "TBD"
     }
 }
