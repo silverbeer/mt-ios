@@ -167,7 +167,7 @@ private struct TournamentStatus: View {
         case .cancelled:
             Text("Cancelled").font(.caption).foregroundStyle(.secondary)
         case .scheduled, .tbd, .unknown:
-            Text(kickoff).font(.caption).foregroundStyle(.secondary)
+            PhaseLabel(phase: { match.phase(now: $0) }, kickoff: kickoff)
         }
     }
 

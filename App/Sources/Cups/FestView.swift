@@ -577,8 +577,12 @@ private struct FestStatusBadge: View {
     let zone: TimeZone
 
     var body: some View {
+        TimelineView(.everyMinute) { context in badge(now: context.date) }
+    }
+
+    private func badge(now: Date) -> some View {
         let live = FestSchedule.state(match) == .live
-        Text(text)
+        return Text(text(now: now))
             .font(.caption2.bold())
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -587,11 +591,14 @@ private struct FestStatusBadge: View {
             .foregroundStyle(live ? AnyShapeStyle(Color.white) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
     }
 
-    private var text: String {
+    /// Before kickoff the time; then In Progress / Awaiting score / Not reported (SB-1976).
+    private func text(now: Date) -> String {
         switch FestSchedule.state(match) {
         case .live: "LIVE"
         case .final: "FT"
-        case .scheduled: FestSchedule.formatKickoff(match.scheduledKickoff, zone: zone) ?? "TBD"
+        case .scheduled:
+            match.phase(now: now, zone: zone)?.label
+                ?? FestSchedule.formatKickoff(match.scheduledKickoff, zone: zone) ?? "TBD"
         case .other: match.status.rawValue.prefix(1).uppercased() + match.status.rawValue.dropFirst()
         }
     }

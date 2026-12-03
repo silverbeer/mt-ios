@@ -96,7 +96,7 @@ struct MatchStatusBadge: View {
         case .cancelled:
             Text("Cancelled").font(.caption).foregroundStyle(.secondary)
         case .scheduled, .tbd, .unknown:
-            Text(match.kickoffLabel).font(.caption).foregroundStyle(.secondary)
+            PhaseLabel(phase: { match.phase(now: $0) }, kickoff: match.kickoffLabel)
         }
     }
 }
