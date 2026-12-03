@@ -10,6 +10,15 @@ struct TournamentView: View {
     @State private var state: Loadable<TournamentLayout> = .idle
 
     var body: some View {
+        VStack(spacing: 0) {
+            AnnouncementStrip(tournament: tournament)
+            content
+        }
+        .navigationTitle(tournament.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private var content: some View {
         Group {
             if tournament.isLarge {
                 FestView(tournament: tournament)
@@ -26,8 +35,6 @@ struct TournamentView: View {
                 .task { await load() }
             }
         }
-        .navigationTitle(tournament.name)
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func sections(_ layout: TournamentLayout) -> some View {
