@@ -133,6 +133,13 @@ public enum FestSchedule {
         kickoffDate(iso).map { format($0, "h:mm a", zone: zone) }
     }
 
+    /// "Times MST (venue)" when the venue's clock differs from the device's at
+    /// `date`; nil when they read the same, so no note is needed.
+    public static func zoneNote(venue: TimeZone, device: TimeZone = .current, at date: Date = Date()) -> String? {
+        guard venue.secondsFromGMT(for: date) != device.secondsFromGMT(for: date) else { return nil }
+        return "Times \(zoneAbbreviation(venue, at: date)) (venue)"
+    }
+
     /// "MST" for `zone` at `date`.
     public static func zoneAbbreviation(_ zone: TimeZone, at date: Date = Date()) -> String {
         zone.abbreviation(for: date) ?? zone.identifier
