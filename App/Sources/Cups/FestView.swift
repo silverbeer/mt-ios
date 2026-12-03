@@ -42,6 +42,11 @@ struct FestView: View {
     @State private var loadingMore = false
     @State private var error: String?
 
+    // Match of the Day picks (SB-1975): decoration on the list, so a failure is
+    // no banner, never an error.
+    @State private var motdPicks: [TournamentMotd] = []
+    @State private var motdLoaded: MotdKey?
+
     private var zone: TimeZone { FestSchedule.venueZone(tournament.location) ?? .current }
 
     private struct FiltersKey: Hashable {
@@ -57,6 +62,29 @@ struct FestView: View {
         if let team { return FestPageKey(ageGroupId: teamAge, day: nil, teamId: team.teamId) }
         guard let age = ageGroupId, filtersAge == age else { return nil }
         return FestPageKey(ageGroupId: age, day: day, selection: selection)
+    }
+
+    private struct MotdKey: Hashable {
+        var tournament: Int
+        /// Nil asks for every pick in the tournament: team mode has no day chip.
+        var day: String?
+    }
+
+    /// With a day open only that day's picks are asked for. Day mode waits for the
+    /// filters, which settle the day.
+    private var motdKey: MotdKey? {
+        if team != nil { return MotdKey(tournament: tournament.id, day: nil) }
+        guard let age = ageGroupId, filtersAge == age else { return nil }
+        return MotdKey(tournament: tournament.id, day: day)
+    }
+
+    /// The picks for the viewed day (the open chip, else the venue's today), age
+    /// group and stage. Never another day's, age's or stage's.
+    private var viewedMotds: [TournamentMotd] {
+        let viewedDay = team != nil ? nil : day
+        return FestMotd.picksForView(motdPicks, day: viewedDay ?? today ?? FestSchedule.dayKey(Date(), in: zone),
+                                     ageGroupId: team != nil ? teamAge : ageGroupId,
+                                     stage: team != nil ? nil : selection.stage)
     }
 
     private var ageName: String? {
@@ -77,6 +105,7 @@ struct FestView: View {
         .task { await start() }
         .task(id: filtersKey) { await loadFilters(force: false) }
         .task(id: pageKey) { await loadFirstPage(force: false) }
+        .task(id: motdKey) { await loadMotd(force: false) }
         .onChange(of: matches) { _, loaded in
             guard let team else { return }
             let merged = FestTeams.ageOptions(TournamentTeam(teamId: team.teamId, ageGroups: teamAges), matches: loaded)
@@ -176,7 +205,9 @@ struct FestView: View {
         } else {
             FestMatchList(matches: matches, byDay: team != nil || (filters?.days ?? []).isEmpty, zone: zone,
                           showing: FestSchedule.showingLabel(loaded: matches.count, total: total),
-                          loadingMore: loadingMore, loadMore: loadMore)
+                          loadingMore: loadingMore, loadMore: loadMore,
+                          motds: viewedMotds, motdIds: Set(motdPicks.map(\.match.id)),
+                          motdShowAge: (team != nil ? teamAge : ageGroupId) == nil)
                 .refreshable { await refresh() }
         }
     }
@@ -321,6 +352,20 @@ struct FestView: View {
         if !started { await start() }
         await loadFilters(force: true)
         await loadFirstPage(force: true)
+        await loadMotd(force: true)
+    }
+
+    private func loadMotd(force: Bool) async {
+        guard let key = motdKey, force || motdLoaded != key else { return }
+        do {
+            let response = try await app.client.tournamentMotd(tournamentId: key.tournament, date: key.day)
+            guard !Task.isCancelled, motdKey == key else { return }
+            motdPicks = response.picks
+            motdLoaded = key
+        } catch {
+            // No banner, never an error: what is on screen stays.
+            if !Task.isCancelled { app.handle(error) }
+        }
     }
 
     /// The counts the per-age request carries, merged into the full age list.
@@ -473,11 +518,16 @@ private struct FestMatchList: View {
     let showing: String?
     let loadingMore: Bool
     let loadMore: () -> Void
+    var motds: [TournamentMotd] = []
+    /// Every picked match, to mark its row.
+    var motdIds: Set<Int> = []
+    var motdShowAge = false
 
     var body: some View {
         // A club's schedule can span its age groups: then say which.
         let showAge = FestSchedule.mixesAgeGroups(matches)
         List {
+            motdRows
             if byDay {
                 ForEach(FestSchedule.byDay(matches)) { day in
                     Section {
@@ -503,9 +553,21 @@ private struct FestMatchList: View {
         .listStyle(.plain)
     }
 
+    /// The day's Match of the Day strips scroll with the list, so a stack of one
+    /// per stage never pins the first screen.
+    private var motdRows: some View {
+        ForEach(motds, id: \.key) { pick in
+            FestMotdBanner(pick: pick, live: matches.first { $0.id == pick.match.id }, showAge: motdShowAge)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+        }
+    }
+
     private func rows(_ matches: [TournamentMatch], showAge: Bool) -> some View {
         ForEach(matches) { match in
-            NavigationLink(value: MatchRoute(id: match.id)) { FestMatchRow(match: match, zone: zone, showAge: showAge) }
+            NavigationLink(value: MatchRoute(id: match.id)) {
+                FestMatchRow(match: match, zone: zone, showAge: showAge, isMotd: motdIds.contains(match.id))
+            }
         }
     }
 
@@ -530,9 +592,11 @@ private struct FestMatchRow: View {
     let match: TournamentMatch
     let zone: TimeZone
     let showAge: Bool
+    var isMotd = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if isMotd { FestMotdMarker() }
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     side(match.homeTeam, match.homeScore, winner: wins(match.homeScore, match.awayScore))
