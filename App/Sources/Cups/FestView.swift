@@ -74,6 +74,7 @@ struct FestView: View {
                 Button("Find a club or team", systemImage: "magnifyingglass") { searching.toggle() }
             }
         }
+        .navigationDestination(for: ClubDayRoute.self) { ClubDayView(route: $0) }
         .task { await start() }
         .task(id: filtersKey) { await loadFilters(force: false) }
         .task(id: pageKey) { await loadFirstPage(force: false) }
@@ -125,6 +126,9 @@ struct FestView: View {
                     }
                 }
             }
+            ClubDayLink(tournament: tournament, team: team,
+                        day: day ?? today ?? FestSchedule.dayKey(Date(), in: zone))
+                .padding(.horizontal)
         }
     }
 

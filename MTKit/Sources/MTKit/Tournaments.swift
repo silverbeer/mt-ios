@@ -91,13 +91,21 @@ public struct TournamentMatch: Codable, Sendable, Equatable, Identifiable, Hasha
     public var stageKey: String?
     public var stageLabel: String?
     public var stageGroup: String?
+    /// Each side's club, `{id, name, ...}`; only id and name are read (no crests).
+    public var homeTeamClub: TournamentTeamRef?
+    public var awayTeamClub: TournamentTeamRef?
+    /// "Homegrown", "Academy" or nil: which league's showcase each side is in (SB-1968).
+    public var homeTeamLeague: String?
+    public var awayTeamLeague: String?
 
     public init(id: Int, matchDate: String? = nil, scheduledKickoff: String? = nil, matchStatus: MatchStatus? = nil,
                 homeScore: Int? = nil, awayScore: Int? = nil,
                 homePenaltyScore: Int? = nil, awayPenaltyScore: Int? = nil,
                 tournamentGroup: String? = nil, tournamentRound: String? = nil, tournamentRoundOrder: Int? = nil,
                 ageGroup: AgeGroup? = nil, homeTeam: TournamentTeamRef? = nil, awayTeam: TournamentTeamRef? = nil,
-                location: String? = nil, stageKey: String? = nil, stageLabel: String? = nil, stageGroup: String? = nil) {
+                location: String? = nil, stageKey: String? = nil, stageLabel: String? = nil, stageGroup: String? = nil,
+                homeTeamClub: TournamentTeamRef? = nil, awayTeamClub: TournamentTeamRef? = nil,
+                homeTeamLeague: String? = nil, awayTeamLeague: String? = nil) {
         self.id = id
         self.matchDate = matchDate
         self.scheduledKickoff = scheduledKickoff
@@ -116,6 +124,10 @@ public struct TournamentMatch: Codable, Sendable, Equatable, Identifiable, Hasha
         self.stageKey = stageKey
         self.stageLabel = stageLabel
         self.stageGroup = stageGroup
+        self.homeTeamClub = homeTeamClub
+        self.awayTeamClub = awayTeamClub
+        self.homeTeamLeague = homeTeamLeague
+        self.awayTeamLeague = awayTeamLeague
     }
 
     public var status: MatchStatus { matchStatus ?? .scheduled }
