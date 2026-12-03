@@ -48,6 +48,7 @@ struct MainTabs: View {
     @SceneStorage("tab") private var tab: AppTab = .table
     /// Matches being scored right now; the LIVE tab exists only while there are some (web App.vue).
     @State private var liveMatches: [LiveMatchSummary] = []
+    @State private var announcements = AnnouncementBadge()
     static let livePoll: Duration = .seconds(30)
 
     var body: some View {
@@ -67,6 +68,7 @@ struct MainTabs: View {
             Tab("Cups", systemImage: "trophy", value: AppTab.cups) {
                 NavigationStack { CupsScreen().withRoutes() }
             }
+            .badge(announcements.unseen)
             Tab("Ranking", systemImage: "chart.bar", value: AppTab.ranking) {
                 NavigationStack { RankingScreen().withRoutes() }
             }
@@ -80,6 +82,11 @@ struct MainTabs: View {
             }
         }
         .task(id: app.profile?.id) { await startOnOwnTeam() }
+        .task {
+            await announcements.load(using: app.client)
+            if tab == .cups { announcements.markSeen() }
+        }
+        .onChange(of: tab) { _, now in if now == .cups { announcements.markSeen() } }
         .sheet(isPresented: Binding(
             get: { push.pendingMatchId != nil },
             set: { if !$0 { push.pendingMatchId = nil } }

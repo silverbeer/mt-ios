@@ -13,10 +13,14 @@ public struct TournamentSummary: Codable, Sendable, Equatable, Identifiable, Has
     public var description: String?
     public var ageGroups: [AgeGroup]
     public var matchCount: Int
+    /// Up to five admin messages, one per line (SB-1977, web SB-1973); nil when none.
+    public var announcement: String?
+    public var isActive: Bool?
 
     public init(id: Int, name: String = "", seasonId: Int? = nil, startDate: String? = nil,
                 endDate: String? = nil, location: String? = nil, description: String? = nil,
-                ageGroups: [AgeGroup] = [], matchCount: Int = 0) {
+                ageGroups: [AgeGroup] = [], matchCount: Int = 0, announcement: String? = nil,
+                isActive: Bool? = nil) {
         self.id = id
         self.name = name
         self.seasonId = seasonId
@@ -26,6 +30,8 @@ public struct TournamentSummary: Codable, Sendable, Equatable, Identifiable, Has
         self.description = description
         self.ageGroups = ageGroups
         self.matchCount = matchCount
+        self.announcement = announcement
+        self.isActive = isActive
     }
 
     public init(from decoder: any Decoder) throws {
@@ -39,6 +45,8 @@ public struct TournamentSummary: Codable, Sendable, Equatable, Identifiable, Has
         description = try c.decodeIfPresent(String.self, forKey: .description)
         ageGroups = try c.decodeIfPresent([AgeGroup].self, forKey: .ageGroups) ?? []
         matchCount = try c.decodeIfPresent(Int.self, forKey: .matchCount) ?? 0
+        announcement = try c.decodeIfPresent(String.self, forKey: .announcement)
+        isActive = try c.decodeIfPresent(Bool.self, forKey: .isActive)
     }
 
     /// Over this many matches the unpaged detail endpoint would hit the backend's

@@ -79,6 +79,11 @@ private struct TournamentRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(tournament.name).font(.headline)
+            if let line = AnnouncementDraw.line(tournament) {
+                Label(line, systemImage: "megaphone.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+            }
             Text(details).font(.subheadline).foregroundStyle(.secondary)
             if !tournament.ageGroups.isEmpty {
                 Text(tournament.ageGroups.map(\.name).joined(separator: ", "))
