@@ -131,8 +131,8 @@ private struct PlayerSections: View {
         Section {
             if let s = stats?.stats {
                 StatGrid(items: [
-                    .init(label: "GP", value: "\(s.gamesPlayed)"),
-                    .init(label: "GS", value: "\(s.gamesStarted)"),
+                    .init(label: "APPS", value: "\(s.gamesPlayed)"),
+                    .init(label: "STARTS", value: "\(s.gamesStarted)"),
                     .init(label: "MIN", value: "\(s.totalMinutes)"),
                     .init(label: "GOALS", value: "\(s.totalGoals)", highlight: true),
                     .init(label: "ASSISTS", value: "\(s.totalAssists)", highlight: true),
@@ -141,7 +141,7 @@ private struct PlayerSections: View {
                 ])
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
             } else if stats?.linked == false {
-                Text("Your account isn't linked to a roster spot yet. Ask your team manager to link you.")
+                Text("Your account isn't linked to a squad place yet. Ask your team manager to link you.")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Text("No stats yet this season.").foregroundStyle(.secondary)
@@ -153,7 +153,7 @@ private struct PlayerSections: View {
         if let record, record.played > 0 {
             Section("Team Season Record") {
                 StatGrid(items: [
-                    .init(label: "GAMES", value: "\(record.played)"),
+                    .init(label: "PLAYED", value: "\(record.played)"),
                     .init(label: "W", value: "\(record.wins)"),
                     .init(label: "D", value: "\(record.draws)"),
                     .init(label: "L", value: "\(record.losses)"),

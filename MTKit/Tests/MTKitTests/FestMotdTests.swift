@@ -121,7 +121,7 @@ private func side(_ lines: ConferenceLine..., form: [String] = []) -> MatchupSid
         #expect(s.ppg == "2.30")
         #expect(s.form.map(\.result) == ["W", "L", "D", "W", "W"])
         #expect(FestMotd.rankLine(s) == "2nd of 12 · Northeast")
-        #expect(FestMotd.statsLine(s) == "7-2-1 · 2.30 pts/game")
+        #expect(FestMotd.statsLine(s) == "7-2-1 · 2.30 pts/match")
 
         let none = FestMotd.tapeSide(nil, stage: nil)
         #expect(none.position == nil)
@@ -199,7 +199,7 @@ private func side(_ lines: ConferenceLine..., form: [String] = []) -> MatchupSid
         let m = try JSONDecoder.mt.decode(Matchup.self, from: data)
         let tape = try #require(FestMotd.tape(m, stage: "ad_cup"))
         #expect(FestMotd.rankLine(tape.home) == "1st of 12 · Northeast")
-        #expect(FestMotd.statsLine(tape.home) == "8-1-1 · 2.50 pts/game")
+        #expect(FestMotd.statsLine(tape.home) == "8-1-1 · 2.50 pts/match")
         #expect(tape.home.form.map(\.result) == ["W"])
         #expect(tape.away.position == nil)
     }

@@ -203,15 +203,15 @@ private struct ClubDayRowView: View {
 
     private var spokenStatus: String {
         switch row.status {
-        case .upcoming: return kickoff.map { "Kickoff \($0)" } ?? "Kickoff to be decided"
+        case .upcoming: return kickoff.map { "Kick-off \($0)" } ?? "Kick-off to be decided"
         case .live: return row.result.map { "Live, \($0.score)" } ?? "Live"
         case .final:
-            guard let result = row.result else { return "Final" }
+            guard let result = row.result else { return "Full-time" }
             let verb = switch result.letter {
             case "W": "Won"
             case "L": "Lost"
             case "D": "Drew"
-            default: "Final"
+            default: "Full-time"
             }
             return [verb, result.score, result.pens].compactMap { $0 }.joined(separator: " ")
         }

@@ -487,6 +487,15 @@ public enum StatColumn: String, CaseIterable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
+    /// Column heading: a player's appearances and starts read "Apps" and "Starts" (web SB-2156).
+    public var title: String {
+        switch self {
+        case .gp: "Apps"
+        case .gs: "Starts"
+        default: rawValue
+        }
+    }
+
     public func value(_ row: TeamPlayerStats) -> Int {
         switch self {
         case .gp: row.gamesPlayed ?? 0

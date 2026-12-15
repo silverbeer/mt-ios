@@ -63,7 +63,7 @@ struct MatchDetailView: View {
 
             Section("Match Details") {
                 LabeledContent("Date", value: dayTitle(match.matchDate))
-                LabeledContent("Kickoff", value: match.kickoffLabel)
+                LabeledContent("Kick-off", value: match.kickoffLabel)
                 if let type = match.matchTypeName { LabeledContent("Competition", value: type) }
                 if let season = match.seasonName { LabeledContent("Season", value: season) }
                 if let league = match.leagueName { LabeledContent("League", value: league) }
@@ -195,7 +195,7 @@ private struct StatusLine: View {
             }
         } else {
             switch status {
-            case .completed: Text("Full Time").font(.caption.bold()).foregroundStyle(.secondary)
+            case .completed: Text("Full-time").font(.caption.bold()).foregroundStyle(.secondary)
             case .forfeit: Text("Forfeit").font(.caption.bold()).foregroundStyle(.secondary)
             case .postponed: Text("Postponed").font(.caption.bold()).foregroundStyle(.orange)
             case .cancelled: Text("Cancelled").font(.caption.bold()).foregroundStyle(.secondary)

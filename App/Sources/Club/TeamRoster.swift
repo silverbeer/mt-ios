@@ -43,7 +43,7 @@ struct TeamRoster: View {
     var body: some View {
         LoadableView(state: state, retry: load) { roster in
             if roster.isEmpty {
-                ContentUnavailableView("No Roster", systemImage: "person.3",
+                ContentUnavailableView("No Squad", systemImage: "person.3",
                                        description: Text("No players listed for this season."))
             } else {
                 List(roster) { player in
@@ -136,10 +136,12 @@ struct TeamStats: View {
                                 Text("#").frame(width: 24, alignment: .leading)
                                 Text("Player").frame(maxWidth: .infinity, alignment: .leading)
                                 ForEach(StatColumn.allCases) { column in
-                                    Button(column.rawValue) { sortColumn = column }
+                                    Button(column.title) { sortColumn = column }
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.6)
                                         .foregroundStyle(column == sortColumn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                                         .frame(width: Self.stat)
-                                        .accessibilityLabel("Sort by \(column.rawValue)")
+                                        .accessibilityLabel("Sort by \(column.title)")
                                 }
                             }
                             .font(.caption.weight(.semibold))

@@ -232,7 +232,7 @@ public enum Rankings {
         return conference
     }
 
-    public static func matchesPlayed(_ row: LeaderRow) -> String { "\(row.gp.map(String.init) ?? "—") MP" }
+    public static func matchesPlayed(_ row: LeaderRow) -> String { "P \(row.gp.map(String.init) ?? "—")" }
 
     public static func unrankedTitle(minGp: Int, count: Int) -> String {
         "Too few matches (under \(minGp)) — not ranked · \(count) \(plural(count, "team"))"

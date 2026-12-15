@@ -29,7 +29,7 @@ struct TableScreen: View {
     private var standings: some View {
         LoadableView(state: state, retry: load) { rows in
             if rows.isEmpty {
-                ContentUnavailableView("No Standings", systemImage: "list.number",
+                ContentUnavailableView("No Table", systemImage: "list.number",
                                        description: Text("No league results for \(filter.summary) yet."))
             } else {
                 StandingsList(rows: rows, title: filter.division?.name, scope: scope)
@@ -101,13 +101,13 @@ private enum Columns {
     static let points: CGFloat = 32
 }
 
-/// Phone layout: # · Team · GP · W · D · L · PTS. Header and rows share `Columns` widths.
+/// Phone layout: # · Team · P · W · D · L · PTS. Header and rows share `Columns` widths.
 private struct StandingHeader: View {
     var body: some View {
         HStack(spacing: 4) {
             Text("#").frame(width: Columns.position, alignment: .leading)
             Text("Team").frame(maxWidth: .infinity, alignment: .leading)
-            ForEach(["GP", "W", "D", "L"], id: \.self) { Text($0).frame(width: Columns.stat) }
+            ForEach(["P", "W", "D", "L"], id: \.self) { Text($0).frame(width: Columns.stat) }
             Text("PTS").frame(width: Columns.points)
         }
         .font(.caption.weight(.semibold))

@@ -118,10 +118,10 @@ public enum NotificationEvent: String, CaseIterable, Sendable, Identifiable {
 
     public var title: String {
         switch self {
-        case .kickoff: "Kickoff"
+        case .kickoff: "Kick-off"
         case .goal: "Goals"
         case .halftime: "Half-time"
-        case .fulltime: "Full-time result"
+        case .fulltime: "Full-time"
         case .yellowCard: "Yellow cards"
         case .redCard: "Red cards"
         }

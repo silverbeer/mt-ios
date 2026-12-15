@@ -74,7 +74,7 @@ private func row(_ rank: Int?, _ id: Int = 1, value: Double? = nil, w: Int? = ni
         #expect(Rankings.conference(row(1, conference: "Northeast")) == "Northeast")
         #expect(Rankings.conference(row(1)) == "—")
         #expect(Rankings.conference(row(1, noConference: true)) == nil)
-        #expect(Rankings.matchesPlayed(row(1, gp: 9)) == "9 MP")
+        #expect(Rankings.matchesPlayed(row(1, gp: 9)) == "P 9")
         #expect(Rankings.unrankedTitle(minGp: 6, count: 1) == "Too few matches (under 6) — not ranked · 1 team")
         #expect(Rankings.unrankedMore(count: 14, shown: 2) == "+12 more")
         #expect(Rankings.unrankedMore(count: 2, shown: 2) == nil)
