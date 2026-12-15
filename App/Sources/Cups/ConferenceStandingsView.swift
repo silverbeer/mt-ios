@@ -54,7 +54,7 @@ struct ConferenceStandingsView: View {
     @ViewBuilder private var content: some View {
         if let error, data == nil || loadedKey != key {
             ContentUnavailableView {
-                Label("Couldn't load conference standings", systemImage: "exclamationmark.triangle")
+                Label("Couldn't load the conference table", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(error)
             } actions: {
@@ -97,7 +97,7 @@ struct ConferenceStandingsView: View {
     }
 }
 
-/// # · Conference · MP W D L GD PPG, then the coverage sentence.
+/// # · Conference · P W D L GD PPM, then the coverage sentence.
 private struct ConferenceTable: View {
     let standings: ConferenceStandings
     let league: ConferenceLeague
@@ -126,7 +126,7 @@ private enum ConferenceColumns {
     static let rank: CGFloat = 22
     static let stat: CGFloat = 26
     static let ppg: CGFloat = 40
-    static let stats = ["MP", "W", "D", "L", "GD"]
+    static let stats = ["P", "W", "D", "L", "GD"]
 }
 
 private struct ConferenceHeaderRow: View {
@@ -135,7 +135,7 @@ private struct ConferenceHeaderRow: View {
             Text("#").frame(width: ConferenceColumns.rank)
             Text("Conference").frame(maxWidth: .infinity, alignment: .leading)
             ForEach(ConferenceColumns.stats, id: \.self) { Text($0).frame(width: ConferenceColumns.stat) }
-            Text("PPG").frame(width: ConferenceColumns.ppg, alignment: .trailing)
+            Text("PPM").frame(width: ConferenceColumns.ppg, alignment: .trailing)
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
@@ -176,7 +176,7 @@ private struct ConferenceRowView: View {
         var text = rank.isEmpty ? name : "\(rank). \(name)"
         if mine { text += ", your conference" }
         text += ". \(row.mp) played, \(row.w) won, \(row.d) drawn, \(row.l) lost, goal difference \(row.gdText)"
-        text += row.ppg == nil ? ", no points per game yet" : ", \(row.ppgText) points per game"
+        text += row.ppg == nil ? ", no points per match yet" : ", \(row.ppgText) points per match"
         return text
     }
 }

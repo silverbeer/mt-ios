@@ -24,7 +24,7 @@ struct RankingScreen: View {
         }
         .refreshable { await load() }
         .task(id: age) { await load() }
-        .navigationTitle("Ranking")
+        .navigationTitle("Rating")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -131,7 +131,7 @@ struct RankingScreen: View {
     }
 }
 
-/// Rank · badge · name over club · conference · MP · value. The value always fits (SB-1795).
+/// Rank · badge · name over club · conference · P · value. The value always fits (SB-1795).
 private struct BoardRow: View {
     let rank: String
     let row: LeaderRow

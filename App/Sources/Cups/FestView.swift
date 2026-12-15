@@ -171,7 +171,7 @@ struct FestView: View {
 
     @ViewBuilder private var dayHeader: some View {
         Picker("View", selection: $showConferences) {
-            Text("Matches").tag(false)
+            Text("Fixtures").tag(false)
             Text("Conferences").tag(true)
         }
         .pickerStyle(.segmented)

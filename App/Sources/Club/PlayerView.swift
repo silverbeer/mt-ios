@@ -37,8 +37,8 @@ struct PlayerView: View {
                 case .loaded(let response):
                     let s = response.stats ?? SeasonStats()
                     StatGrid(items: [
-                        .init(label: "GP", value: "\(s.gamesPlayed)"),
-                        .init(label: "GS", value: "\(s.gamesStarted)"),
+                        .init(label: "APPS", value: "\(s.gamesPlayed)"),
+                        .init(label: "STARTS", value: "\(s.gamesStarted)"),
                         .init(label: "MIN", value: "\(s.totalMinutes)"),
                         .init(label: "GOALS", value: "\(s.totalGoals)", highlight: true),
                         .init(label: "ASSISTS", value: "\(s.totalAssists)", highlight: true),

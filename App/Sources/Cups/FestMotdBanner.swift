@@ -171,7 +171,7 @@ private struct FestMotdDetails: View {
     }
 }
 
-/// One team in the stats panel: table place, record and pts/game, last five.
+/// One team in the stats panel: table place, record and pts/match, last five.
 private struct FestMotdTapeColumn: View {
     let name: String
     let side: FestMotd.TapeSide

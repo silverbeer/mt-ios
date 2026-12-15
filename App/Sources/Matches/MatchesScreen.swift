@@ -28,7 +28,7 @@ struct MatchesScreen: View {
             let selected = matchFilter.apply(to: matches)
             let schedule = MatchSchedule.week(myTeamsOnly ? MatchSchedule.involving(follows.teamIds, in: selected) : selected)
             if schedule.isEmpty {
-                ContentUnavailableView("No Matches", systemImage: "sportscourt",
+                ContentUnavailableView("No Fixtures", systemImage: "sportscourt",
                                        description: Text("Nothing for \(filter.ageGroup?.name ?? "this age group") · \(divisions.summary) this week."))
             } else {
                 ScheduleList(schedule: schedule)
@@ -37,7 +37,7 @@ struct MatchesScreen: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             WeekNavigator(offset: $weekOffset, label: week.label)
         }
-        .navigationTitle("Matches")
+        .navigationTitle("Fixtures")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

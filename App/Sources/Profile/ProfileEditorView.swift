@@ -30,7 +30,7 @@ struct ProfileEditorView: View {
         NavigationStack {
             Form {
                 Section("Player Information") {
-                    LabeledContent("Jersey Number", value: profile.playerNumber.map { "#\($0)" } ?? "—")
+                    LabeledContent("Shirt Number", value: profile.playerNumber.map { "#\($0)" } ?? "—")
                     Text("Set by your team manager").font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
@@ -44,7 +44,8 @@ struct ProfileEditorView: View {
                 Section("Card Style") {
                     Picker("Overlay", selection: Binding(
                         get: { draft.overlayStyle ?? "badge" }, set: { draft.overlayStyle = $0 })) {
-                        ForEach(ProfileCustomization.overlayStyles, id: \.self) { Text($0.capitalized).tag($0) }
+                        // "jersey" is the stored value; it reads "Shirt" (web PlayerProfileEditor).
+                        ForEach(ProfileCustomization.overlayStyles, id: \.self) { Text($0 == "jersey" ? "Shirt" : $0.capitalized).tag($0) }
                     }
                     HexColorPicker(title: "Primary Color", hex: $draft.primaryColor, fallback: .blue)
                     HexColorPicker(title: "Secondary Color", hex: $draft.accentColor, fallback: .orange)

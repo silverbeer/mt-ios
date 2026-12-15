@@ -24,6 +24,15 @@ struct TeamView: View {
 
     enum Section: String, CaseIterable {
         case matches = "Matches", roster = "Roster", stats = "Stats"
+
+        /// On-screen name; the raw value is what SceneStorage keeps, so it stays put.
+        var title: String {
+            switch self {
+            case .matches: "Fixtures"
+            case .roster: "Squad"
+            case .stats: "Stats"
+            }
+        }
     }
 
     var body: some View {
@@ -36,7 +45,7 @@ struct TeamView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             Picker("Section", selection: $section) {
-                ForEach(Section.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(Section.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
@@ -96,7 +105,7 @@ private struct TeamMatches: View {
     var body: some View {
         LoadableView(state: state, retry: load) { schedule in
             if schedule.isEmpty {
-                ContentUnavailableView("No Matches", systemImage: "sportscourt",
+                ContentUnavailableView("No Fixtures", systemImage: "sportscourt",
                                        description: Text(scope.map { "Nothing for \($0.label) this season." }
                                                          ?? "Nothing scheduled this season."))
             } else {
@@ -106,7 +115,7 @@ private struct TeamMatches: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             if let scope = team.matchScope {
                 HStack {
-                    Label(showAll ? "All matches" : scope.label, systemImage: "line.3.horizontal.decrease")
+                    Label(showAll ? "All Fixtures" : scope.label, systemImage: "line.3.horizontal.decrease")
                         .font(.subheadline.weight(.semibold))
                     Spacer()
                     Button(showAll ? "Only \(scope.label)" : "Show all") { showAll.toggle() }

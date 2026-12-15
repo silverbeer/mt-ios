@@ -54,7 +54,7 @@ struct MatchesFilterSheet: View {
                     }
                 }
             }
-            .navigationTitle("Filter Matches")
+            .navigationTitle("Filter Fixtures")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

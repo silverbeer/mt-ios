@@ -255,9 +255,9 @@ public enum FestMotd {
         return "\(ordinal(pos))\(of)\(conf)"
     }
 
-    /// "4-1-2 · 1.86 pts/game"; either half may be missing.
+    /// "4-1-2 · 1.86 pts/match"; either half may be missing.
     public static func statsLine(_ side: TapeSide) -> String? {
-        let parts = [side.record, side.ppg.map { "\($0) pts/game" }].compactMap { $0 }
+        let parts = [side.record, side.ppg.map { "\($0) pts/match" }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

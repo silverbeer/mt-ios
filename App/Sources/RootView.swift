@@ -62,14 +62,14 @@ struct MainTabs: View {
             Tab("Table", systemImage: "list.number", value: AppTab.table) {
                 NavigationStack { TableScreen().withRoutes() }
             }
-            Tab("Matches", systemImage: "sportscourt", value: AppTab.matches) {
+            Tab("Fixtures", systemImage: "sportscourt", value: AppTab.matches) {
                 NavigationStack { MatchesScreen().withRoutes() }
             }
             Tab("Cups", systemImage: "trophy", value: AppTab.cups) {
                 NavigationStack { CupsScreen().withRoutes() }
             }
             .badge(announcements.unseen)
-            Tab("Ranking", systemImage: "chart.bar", value: AppTab.ranking) {
+            Tab("Rating", systemImage: "chart.bar", value: AppTab.ranking) {
                 NavigationStack { RankingScreen().withRoutes() }
             }
             if app.role.seesClubTeams {
