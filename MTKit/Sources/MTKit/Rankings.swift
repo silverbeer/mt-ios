@@ -157,7 +157,8 @@ public enum Rankings {
     public static let limit = 20
     /// Per-match boards and the two records, in the web's order.
     public static let boardOrder = ["ppg", "gf_pg", "ga_pg", "gd_pg", "unbeaten", "pro_wins"]
-    public static let notARanking = "Stat boards, not a ranking: conferences only meet at tournaments."
+    /// The web's line (SB-2152); the full note is one tap away.
+    public static let counted = "League and Flex only. Fest not counted."
 
     /// The boards shown, in the web's order; unknown keys are dropped.
     public static func boards(_ result: LeaderboardsResult?) -> [StatBoard] {

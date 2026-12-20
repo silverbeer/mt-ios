@@ -1,4 +1,5 @@
 import SwiftUI
+import MTKit
 
 /// How the app uses MT's palette. The palette itself is `MtColours.swift`, which is copied, not edited.
 extension Color {
@@ -14,6 +15,14 @@ extension Color {
         case "W": .mtSuccess
         case "L": .mtDanger
         default: nil
+        }
+    }
+    /// A rating that went up or down, as text.
+    static func mtChange(_ direction: PowerRating.Direction) -> Color {
+        switch direction {
+        case .up: .mtSuccess
+        case .down: .mtDanger
+        case .flat, .new: .secondary
         }
     }
 }
