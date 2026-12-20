@@ -43,7 +43,7 @@ struct LoginView: View {
                         .onSubmit { Task { await signIn() } }
                 } footer: {
                     if let error {
-                        Text(error).foregroundStyle(.red)
+                        Text(error).foregroundStyle(Color.mtDanger)
                     }
                 }
                 Section {

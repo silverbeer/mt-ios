@@ -172,14 +172,14 @@ private struct TournamentStatus: View {
                 .font(.caption2.bold())
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(.red, in: Capsule())
+                .background(Color.mtDangerSolid, in: Capsule())
                 .foregroundStyle(.white)
         case .completed:
             Text(match.hasPenalties ? "PENS" : "FT").font(.caption.bold()).foregroundStyle(.secondary)
         case .forfeit:
             Text("Forfeit").font(.caption).foregroundStyle(.secondary)
         case .postponed:
-            Text("Postponed").font(.caption).foregroundStyle(.orange)
+            Text("Postponed").font(.caption).foregroundStyle(Color.mtWarning)
         case .cancelled:
             Text("Cancelled").font(.caption).foregroundStyle(.secondary)
         case .scheduled, .tbd, .unknown:

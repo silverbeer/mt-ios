@@ -97,6 +97,7 @@ struct WeekNavigator: View {
 
                 Button(offset == 0 ? "This Week" : "Back to this week") { offset = 0 }
                     .buttonStyle(.borderedProminent)
+                    .tint(.mtBrand500)
                     .disabled(offset == 0)
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)

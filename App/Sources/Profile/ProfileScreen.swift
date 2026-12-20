@@ -80,7 +80,7 @@ struct ProfileScreen: View {
 private struct ProfileHeader: View {
     let profile: MyProfile
 
-    private var background: Color { Color(hex: profile.primaryColor) ?? Color(hex: profile.displayClub?.primaryColor) ?? .accentColor }
+    private var background: Color { Color(hex: profile.primaryColor) ?? Color(hex: profile.displayClub?.primaryColor) ?? .mtBrand500 }
     private var foreground: Color { Color(hex: profile.textColor) ?? .white }
 
     var body: some View {

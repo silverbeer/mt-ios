@@ -23,7 +23,7 @@ struct FestMotdBanner: View {
     var body: some View {
         HStack(spacing: 0) {
             // The rail ties the strip to the marked row in the list below.
-            Rectangle().fill(FestMotdMarker.accent).frame(width: 4)
+            Rectangle().fill(Color.mtAccent400).frame(width: 4)
             VStack(alignment: .leading, spacing: 0) {
                 header
                 if expanded {
@@ -31,7 +31,7 @@ struct FestMotdBanner: View {
                 }
             }
         }
-        .background(FestMotdMarker.accent.opacity(0.1))
+        .background(Color.mtAccent400.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .task(id: expanded) { await loadMatchup() }
     }
@@ -41,7 +41,7 @@ struct FestMotdBanner: View {
             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
         } label: {
             HStack(spacing: 8) {
-                Text("◆ MOTD").font(.caption2.bold()).foregroundStyle(FestMotdMarker.accent)
+                Text("◆ MOTD").font(.caption2.bold()).foregroundStyle(Color.mtHighlight)
                 if showAge, let ageName { Text(ageName).font(.caption.weight(.semibold)) }
                 if !stageLabel.isEmpty { Text(stageLabel).font(.caption.weight(.semibold)).lineLimit(1) }
                 Text(FestMotd.teaser(state)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -100,7 +100,7 @@ private struct FestMotdDetails: View {
         VStack(alignment: .leading, spacing: 6) {
             fixture
             if state == .live {
-                Text("Live now").font(.caption2.bold()).foregroundStyle(.red)
+                Text("Live now").font(.caption2.bold()).foregroundStyle(Color.mtDanger)
             }
             if let blurb {
                 Text(blurb).font(.subheadline).fixedSize(horizontal: false, vertical: true)
@@ -137,7 +137,7 @@ private struct FestMotdDetails: View {
     private func tapePanel(_ tape: FestMotd.Tape) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let headline = FestMotd.tapeHeadline(tape) {
-                Text(headline).font(.caption.bold()).foregroundStyle(FestMotdMarker.accent)
+                Text(headline).font(.caption.bold()).foregroundStyle(Color.mtHighlight)
             }
             HStack(alignment: .top, spacing: 12) {
                 FestMotdTapeColumn(name: homeName, side: tape.home, trailing: false)
@@ -202,21 +202,13 @@ private struct FestMotdFormStrip: View {
             ForEach(Array(results.enumerated()), id: \.offset) { _, result in
                 Text(result)
                     .font(.caption2.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.mtCard)
                     .frame(width: 16, height: 16)
-                    .background(color(result), in: RoundedRectangle(cornerRadius: 3))
+                    .background(Color.mtResult(result) ?? .mtFgMuted, in: RoundedRectangle(cornerRadius: 3))
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Last \(results.count), oldest first: \(results.joined(separator: " "))")
-    }
-
-    private func color(_ result: String) -> Color {
-        switch result {
-        case "W": .green
-        case "L": .red
-        default: .gray
-        }
     }
 }
 
@@ -226,11 +218,11 @@ private struct FestMotdReasons: View {
     var body: some View {
         if !reasons.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
-                Text("WHY THIS MATCH").font(.caption2.bold()).foregroundStyle(FestMotdMarker.accent)
+                Text("WHY THIS MATCH").font(.caption2.bold()).foregroundStyle(Color.mtHighlight)
                     .padding(.top, 4)
                 ForEach(Array(reasons.enumerated()), id: \.offset) { _, reason in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("▸").font(.caption).foregroundStyle(FestMotdMarker.accent).accessibilityHidden(true)
+                        Text("▸").font(.caption).foregroundStyle(Color.mtHighlight).accessibilityHidden(true)
                         Text(reason).font(.caption).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -241,9 +233,7 @@ private struct FestMotdReasons: View {
 
 /// The "◆ Match of the Day" label on a picked row in the list.
 struct FestMotdMarker: View {
-    static let accent = Color.orange
-
     var body: some View {
-        Text("◆ Match of the Day").font(.caption2.bold()).foregroundStyle(Self.accent)
+        Text("◆ Match of the Day").font(.caption2.bold()).foregroundStyle(Color.mtHighlight)
     }
 }

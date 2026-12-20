@@ -27,7 +27,7 @@ struct BlockedUsersView: View {
                             }
                         }
                     } footer: {
-                        if let error { Text(error).foregroundStyle(.red) }
+                        if let error { Text(error).foregroundStyle(Color.mtDanger) }
                     }
                 }
             }

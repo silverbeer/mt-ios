@@ -186,14 +186,9 @@ private struct ClubDayRowView: View {
 
     private var statusColor: Color {
         switch row.status {
-        case .live: .red
+        case .live: .mtDanger
         case .upcoming: .secondary
-        case .final:
-            switch row.result?.letter {
-            case "W": .green
-            case "L": .red
-            default: .primary
-            }
+        case .final: Color.mtResult(row.result?.letter) ?? .primary
         }
     }
 

@@ -215,7 +215,7 @@ extension LiveMatchView {
     private var composer: some View {
         VStack(spacing: 4) {
             if let sendError {
-                Text(sendError).font(.caption).foregroundStyle(.red)
+                Text(sendError).font(.caption).foregroundStyle(Color.mtDanger)
             }
             HStack(spacing: 8) {
                 TextField("Type a message…", text: $draft, axis: .vertical)
