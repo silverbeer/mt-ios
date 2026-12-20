@@ -16,7 +16,7 @@ Login is required (MT is invite-only). Tabs, by role (ported from the web app):
 | **Table** | everyone | standings (GP W D L PTS) |
 | **Matches** | everyone | week navigation, multi-select divisions (remembered), match view: scorers, cards, timeline, lineups |
 | **Cups** | everyone | tournaments by season → group standings, matches by group and knockout round → match; large tournaments (MLS NEXT Fest) by age group and day, in venue-time kickoff slots, with league / conference / stage / group filters, team search and a conference-vs-conference table |
-| **Ranking** | everyone | cross-conference Homegrown stat boards (U15–U19), one board at a time → team |
+| **Rating** | everyone | Leaderboards: cross-conference Homegrown stat boards (U15–U19), one board at a time → team. Power Rating: the national or by-conference list, the pro academies' own list (U16–U19) → why a team is rated where it is, and how the rating works |
 | **My Club** | club roles incl. club fans (parents) | club teams → Matches / Roster / Stats (Golden Boot) → player page |
 | **Profile** | everyone | player card + season stats and editor (players), follows, notifications, switch account |
 
@@ -60,11 +60,12 @@ cp ../missing-table/frontend/design/MtColours.swift App/Sources/Shared/MtColours
 | Error text, "LIVE" as text | `mtDanger` |
 | A red badge behind white text | `mtDangerSolid` |
 | Postponed, overdue, in progress | `mtWarning` |
+| A rating that went up or down | `Color.mtChange(.up)` |
 | A win or loss | `Color.mtResult("W")`; as a fill, put `mtCard` text on it, not white |
 | Match of the Day | `mtHighlight` for text, `mtAccent400` for the rail and tint |
 | The pitch | `mtPitch` |
 
-`mtResult` and `mtHighlight` are this app's own, in `Color+MT.swift`. If the palette changes, update
+`mtResult`, `mtChange` and `mtHighlight` are this app's own, in `Color+MT.swift`. If the palette changes, update
 `AccentColor` too: it is a copy of two of its values. Apple's text styles, controls and list backgrounds,
 the yellow and red cards, and club and player colours stay as they are. Aim for at least 4.5:1 for text,
 in light and dark.
@@ -105,6 +106,9 @@ opened and screenshotted without tapping:
 | `-MTTableTeam "IFA"` | that team from the Table, as a tap would (keeps the Table's filter) |
 | `-MTStatsCompetitions "League,Flex"` | Stats tab with those competitions selected (with `-MTTeamSection stats`) |
 | `-MTMatchesFilter YES` | the Matches filter sheet (with `-MTTab matches`) |
+| `-ranking.view power -ranking.age U16` | the Power Rating (with `-MTTab ranking`) |
+| `-MTRatingTeam 19` | that team's Power Rating details (with `-ranking.view power`) |
+| `-MTRatingHow YES` | How the Power Rating works (with `-ranking.view power`) |
 | `-MTEditProfile 1` | the profile editor |
 
 ## CI

@@ -1,10 +1,60 @@
 import SwiftUI
 import MTKit
 
-/// Ranking tab: cross-conference team stat boards (Android SB-1902, web SB-1785).
+/// The Rating tab, as on the web (SB-1785, SB-2150): Leaderboards, then the Power Rating.
+struct RankingScreen: View {
+    enum Section: String, CaseIterable {
+        case leaderboards, power
+
+        var title: String {
+            switch self {
+            case .leaderboards: "Leaderboards"
+            case .power: "Power Rating"
+            }
+        }
+    }
+
+    @AppStorage("ranking.view") private var section: Section = .leaderboards
+
+    var body: some View {
+        Group {
+            switch section {
+            case .leaderboards: LeaderboardsList { section = .power }
+            case .power: PowerRatingList()
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("Rating view", selection: $section) {
+                ForEach(Section.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
+        .navigationTitle("Rating")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: PowerRatingRoute.self) { PowerRatingTeamView(route: $0) }
+    }
+}
+
+/// U15 to U19; both views share the choice.
+struct RatingAgePicker: View {
+    @Binding var age: String
+
+    var body: some View {
+        Picker("Age group", selection: $age) {
+            ForEach(Rankings.ageGroups, id: \.self) { Text($0).tag($0) }
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
+/// Cross-conference team stat boards (Android SB-1902, web SB-1785).
 /// One board at a time; teams under the minimum matches listed once below it.
 /// Top scorers stay in My Club → Stats (SB-1281).
-struct RankingScreen: View {
+private struct LeaderboardsList: View {
+    let openPowerRating: () -> Void
     @Environment(AppModel.self) private var app
     @AppStorage("ranking.age") private var age = Rankings.ageGroups[0]
     @AppStorage("ranking.board") private var boardKey = ""
@@ -14,18 +64,13 @@ struct RankingScreen: View {
     var body: some View {
         List {
             Section {
-                PowerRatingNote()
-                Picker("Age group", selection: $age) {
-                    ForEach(Rankings.ageGroups, id: \.self) { Text($0).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                PowerRatingNote(open: openPowerRating)
+                RatingAgePicker(age: $age)
             }
             content
         }
         .refreshable { await load() }
         .task(id: age) { await load() }
-        .navigationTitle("Rating")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private var content: some View {
@@ -104,7 +149,7 @@ struct RankingScreen: View {
             if let line = Rankings.coverageLine(result, selectedAge: age) {
                 Text(line).font(.subheadline.weight(.medium))
             }
-            Text(Rankings.notARanking).font(.footnote).foregroundStyle(.secondary)
+            Text(Rankings.counted).font(.footnote).foregroundStyle(.secondary)
             if let note = result.coverage?.note, !note.isEmpty {
                 DisclosureGroup("How these boards work", isExpanded: $showsNote) {
                     Text(note).font(.footnote).foregroundStyle(.secondary)
@@ -123,8 +168,9 @@ struct RankingScreen: View {
         if state.value == nil { state = .loading }
         do {
             state = .loaded(try await app.client.leaderboards(ageGroup: age))
-        } catch is CancellationError {
         } catch {
+            // Another age group was picked: its own load is on the way.
+            if Task.isCancelled { return }
             app.handle(error)
             state = .failed(error.displayMessage)
         }
@@ -178,23 +224,31 @@ private struct Subline: View {
     }
 }
 
-/// SB-1803: the Power Rating is announced before it ships; the wording promises only the approved design.
+/// The web's launch note (SB-2149): what the Power Rating is, and the way to it.
 private struct PowerRatingNote: View {
+    let open: () -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text("COMING SOON")
+                Text("NEW")
                     .font(.caption2.weight(.semibold))
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
-                    .background(.purple.opacity(0.15), in: RoundedRectangle(cornerRadius: 3))
-                    .foregroundStyle(.purple)
+                    .background(Color.mtAccent400.opacity(0.15), in: RoundedRectangle(cornerRadius: 3))
+                    .foregroundStyle(Color.mtHighlight)
                 Text("Power Rating").font(.subheadline.weight(.semibold))
             }
-            Text("One rating for every Homegrown team from U15 to U19, built from results and opponent strength. "
-                 + "It appears once MLS NEXT Fest results connect the conferences.")
+            Text("One rating for every Homegrown team from U15 to U19 and every pro academy from U16 to U19, "
+                 + "built from League, Flex and MLS NEXT Fest results and the strength of every opponent. "
+                 + "See where your team stands.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            Button("See the Power Rating", action: open)
+                .buttonStyle(.borderedProminent)
+                .tint(.mtBrand500)
+                .controlSize(.small)
+                .padding(.vertical, 2)
         }
     }
 }
