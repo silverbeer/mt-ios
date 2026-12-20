@@ -163,17 +163,8 @@ struct FormStrip: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(Array(results.suffix(5).enumerated()), id: \.offset) { _, result in
-                Circle().fill(color(result)).frame(width: 6, height: 6)
+                Circle().fill(Color.mtResult(result) ?? .mtFgMuted).frame(width: 6, height: 6)
             }
-        }
-    }
-
-    private func color(_ result: String) -> Color {
-        switch result {
-        case "W": .green
-        case "D": .gray
-        case "L": .red
-        default: .clear
         }
     }
 }

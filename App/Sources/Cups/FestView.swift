@@ -488,7 +488,7 @@ private struct DayChipView: View {
             .padding(.vertical, 4)
         }
         .buttonStyle(.borderedProminent)
-        .tint(selected ? .accentColor : Color(.secondarySystemFill))
+        .tint(selected ? .mtBrand500 : Color(.secondarySystemFill))
         .foregroundStyle(selected ? .white : .primary)
         .id(day.date)
         .accessibilityLabel(accessibility)
@@ -525,7 +525,7 @@ struct Chip: View {
             .font(.subheadline)
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(selected ? .accentColor : Color(.secondarySystemFill))
+            .tint(selected ? .mtBrand500 : Color(.secondarySystemFill))
             .foregroundStyle(selected ? .white : .primary)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -673,7 +673,7 @@ private struct FestStatusBadge: View {
             .font(.caption2.bold())
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(live ? AnyShapeStyle(Color.red) : AnyShapeStyle(HierarchicalShapeStyle.quaternary),
+            .background(live ? AnyShapeStyle(Color.mtDangerSolid) : AnyShapeStyle(HierarchicalShapeStyle.quaternary),
                         in: RoundedRectangle(cornerRadius: 6))
             .foregroundStyle(live ? AnyShapeStyle(Color.white) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
     }

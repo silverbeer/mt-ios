@@ -22,8 +22,12 @@ struct FollowButton: View {
                 // Until follows load, "Follow" could be wrong about a team already followed.
                 ProgressView().controlSize(.small).frame(height: 30)
             } else if following {
-                Button(action: toggle) { Label("Following", systemImage: "checkmark") }
+                Button(action: toggle) {
+                    // White set on the icon itself: in a List it would take the accent colour.
+                    Label { Text("Following") } icon: { Image(systemName: "checkmark").foregroundStyle(.white) }
+                }
                     .buttonStyle(.borderedProminent)
+                    .tint(.mtBrand500)
             } else {
                 Button(action: toggle) { Label("Follow", systemImage: "bell") }
                     .buttonStyle(.bordered)

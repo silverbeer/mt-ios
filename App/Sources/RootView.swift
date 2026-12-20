@@ -35,6 +35,7 @@ struct LaunchFailedView: View {
         } actions: {
             Button("Retry") { app.retryLaunch() }
                 .buttonStyle(.borderedProminent)
+                .tint(.mtBrand500)
             Button("Sign Out", role: .destructive) { Task { await app.logout() } }
         }
     }

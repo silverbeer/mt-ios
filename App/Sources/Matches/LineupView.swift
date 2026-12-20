@@ -49,7 +49,7 @@ private struct Pitch: View {
         GeometryReader { geo in
             let size = geo.size
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(Color.green.gradient.opacity(0.85))
+                RoundedRectangle(cornerRadius: 12).fill(Color.mtPitch)
                 PitchMarkings().stroke(.white.opacity(0.6), lineWidth: 1.5)
                 ForEach(Array(players.enumerated()), id: \.offset) { _, player in
                     PlayerMarker(entry: player.entry)

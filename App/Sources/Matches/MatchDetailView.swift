@@ -182,14 +182,14 @@ private struct StatusLine: View {
                         .font(.caption2.bold())
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.red, in: Capsule())
+                        .background(Color.mtDangerSolid, in: Capsule())
                         .foregroundStyle(.white)
                     Text(clock.display).font(.subheadline.monospacedDigit().bold())
-                    // Break countdown at half time (SB-1361); orange once overdue.
+                    // Break countdown at half time (SB-1361); amber once overdue.
                     if let left = HalfTimeBreak.remainingSeconds(live, now: context.date) {
                         Text(HalfTimeBreak.text(left))
                             .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(left < 0 ? Color.orange : Color.secondary)
+                            .foregroundStyle(left < 0 ? Color.mtWarning : Color.secondary)
                     }
                 }
             }
@@ -197,9 +197,9 @@ private struct StatusLine: View {
             switch status {
             case .completed: Text("Full-time").font(.caption.bold()).foregroundStyle(.secondary)
             case .forfeit: Text("Forfeit").font(.caption.bold()).foregroundStyle(.secondary)
-            case .postponed: Text("Postponed").font(.caption.bold()).foregroundStyle(.orange)
+            case .postponed: Text("Postponed").font(.caption.bold()).foregroundStyle(Color.mtWarning)
             case .cancelled: Text("Cancelled").font(.caption.bold()).foregroundStyle(.secondary)
-            case .live: Text("LIVE").font(.caption.bold()).foregroundStyle(.red)
+            case .live: Text("LIVE").font(.caption.bold()).foregroundStyle(Color.mtDanger)
             case .scheduled, .tbd, .unknown: EmptyView()
             }
         }

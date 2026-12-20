@@ -59,11 +59,11 @@ struct ProfileEditorView: View {
                     Text("Social")
                 } footer: {
                     if !handlesValid {
-                        Text("Handles can use letters, numbers, _ and . (30 max).").foregroundStyle(.red)
+                        Text("Handles can use letters, numbers, _ and . (30 max).").foregroundStyle(Color.mtDanger)
                     }
                 }
                 if let error {
-                    Section { Text(error).foregroundStyle(.red) }
+                    Section { Text(error).foregroundStyle(Color.mtDanger) }
                 }
             }
             .navigationTitle("Edit Profile")

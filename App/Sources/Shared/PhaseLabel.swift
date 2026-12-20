@@ -15,7 +15,7 @@ struct PhaseLabel: View {
             Text(current?.label ?? kickoff)
                 .font(current == .final ? .caption.bold() : .caption)
                 .italic(current == .notReported)
-                .foregroundStyle(current == .inProgress ? Color.orange : Color.secondary)
+                .foregroundStyle(current == .inProgress ? Color.mtWarning : Color.secondary)
         }
     }
 }

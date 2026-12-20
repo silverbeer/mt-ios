@@ -43,6 +43,32 @@ Login is required (MT is invite-only). Tabs, by role (ported from the web app):
   The standalone Command Line Tools are not enough — they lack the iOS SDK and simulator.
 - `brew install xcodegen`
 
+## Colours
+
+MT's palette lives in `App/Sources/Shared/MtColours.swift`. It is generated in missing-table from
+`frontend/design/colours.json` and shared with the web and Android apps. **Never edit it here**: change
+`colours.json`, run `npm run colours:build` there, then copy the file over unchanged:
+
+```bash
+cp ../missing-table/frontend/design/MtColours.swift App/Sources/Shared/MtColours.swift
+```
+
+| For | Use |
+|---|---|
+| Links, icons, selected tab | `.tint` / `Color.accentColor` (`AccentColor` in the asset catalog: `mtBrand500` light, `mtBrand300` dark) |
+| A fill behind white text (`.borderedProminent`, chips) | `.tint(.mtBrand500)`. Not the accent: white on its dark value is only 2.7:1 |
+| Error text, "LIVE" as text | `mtDanger` |
+| A red badge behind white text | `mtDangerSolid` |
+| Postponed, overdue, in progress | `mtWarning` |
+| A win or loss | `Color.mtResult("W")`; as a fill, put `mtCard` text on it, not white |
+| Match of the Day | `mtHighlight` for text, `mtAccent400` for the rail and tint |
+| The pitch | `mtPitch` |
+
+`mtResult` and `mtHighlight` are this app's own, in `Color+MT.swift`. If the palette changes, update
+`AccentColor` too: it is a copy of two of its values. Apple's text styles, controls and list backgrounds,
+the yellow and red cards, and club and player colours stay as they are. Aim for at least 4.5:1 for text,
+in light and dark.
+
 ## Run
 
 ```bash
